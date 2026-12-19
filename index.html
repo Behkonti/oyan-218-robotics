@@ -217,7 +217,7 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
     <div class="grid g3" id="members" data-noi18n></div>
     <div style="margin-top:22px;display:grid;gap:10px">
       <div class="muted" style="font-size:14px">Командадағы рөлдер</div>
-      <div class="chips"><span class="chip">Team captain</span><span class="chip">Coder</span><span class="chip">Researcher</span><span class="chip">SMM</span><span class="chip">Designer</span></div>
+      <div class="chips"><span class="chip">Team captain</span><span class="chip">Project manager</span><span class="chip">Researcher</span><span class="chip">Programmer</span><span class="chip">Designer</span></div>
     </div>
 
     <h3 style="margin:48px 0 16px">Менторларымыз</h3>
@@ -401,7 +401,11 @@ const SUPABASE_URL = "https://vefpwvirxdeswutrhpqs.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XzBrImLyuvBcYlI-1u1_-w_bjYuWyzV";
 
 const FALLBACK = {
-  team_members: ["Kaus","Asel","Asem","Zhannur","Ayo","Asyl"].map(name => ({ name, role: "", photo_url: "" })),
+  team_members: [
+    { name: "Каусар", role: "Team captain" }, { name: "Асылым", role: "Project manager" },
+    { name: "Асем", role: "Researcher" }, { name: "Ақеділ", role: "Programmer" },
+    { name: "Сая", role: "Designer" },
+  ].map(m => ({ ...m, photo_url: "" })),
   experts: [
     { name: "Sanzhar Gabitkhan", role: "Senior programmer" }, { name: "Sergei Richagov", role: "Спелеолог" },
     { name: "Elena Dmitrievna", role: "Спелеолог" }, { name: "Aidyn Zhuniskhanov", role: "Археолог" },
