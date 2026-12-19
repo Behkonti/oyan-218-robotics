@@ -140,16 +140,10 @@ blockquote footer{margin-top:10px;color:var(--gold);font-weight:700;font-size:14
 .trophy{display:flex;gap:10px;flex-wrap:wrap}
 .trophy span{border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:8px 14px;font:700 13px var(--display)}
 
-/* meetings */
-.timeline{display:grid;gap:10px}
-.meet{display:grid;grid-template-columns:120px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;align-items:start}
-.meet time{font:700 14px var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
-.meet .t{font-weight:700}
-.meet .d{font-size:14px;color:var(--muted)}
-.todo{color:var(--warn)}
-@media(max-width:520px){.meet{grid-template-columns:1fr;gap:4px}}
 
-.social{display:flex;gap:10px;flex-wrap:wrap}
+.qrcard{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.qrcard img{display:block;width:240px;max-width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
+.qrtext{display:grid;gap:12px;justify-items:start}
 footer.site{padding:36px 0 48px;color:var(--muted);font-size:14px}
 footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
@@ -371,9 +365,7 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
       <h2>Сарапшылар және командалық кездесулер</h2>
       <p class="muted">Жобаны жетілдіру үшін мамандармен және басқа командалармен кездестік.</p>
     </div>
-    <div class="grid g4" id="experts" data-noi18n style="margin-bottom:34px"></div>
-    <h3 style="margin-bottom:14px">Кездесулер журналы</h3>
-    <div class="timeline" id="timeline" data-noi18n></div>
+    <div class="grid g4" id="experts" data-noi18n></div>
   </div>
 </section>
 
@@ -383,7 +375,14 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
       <div class="kicker">Бізбен байланыс</div>
       <h2>Бізді желіде бақылаңыз</h2>
     </div>
-    <div class="social" id="social" data-noi18n></div>
+    <div class="qrcard">
+      <a href="https://www.instagram.com/oyan_fll/" target="_blank" rel="noopener" aria-label="Instagram @oyan_fll"><img src="instagram-qr.jpg" alt="Instagram QR-коды: @oyan_fll" loading="lazy"></a>
+      <div class="qrtext">
+        <div class="muted">Instagram</div>
+        <a class="btn" href="https://www.instagram.com/oyan_fll/" target="_blank" rel="noopener">@oyan_fll</a>
+        <p class="muted" style="font-size:14px">QR-кодты телефонмен сканерлеңіз немесе түймені басыңыз.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -394,7 +393,7 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 <script src="i18n.js?v=7"></script>
 <script src="i18n-index.js?v=7"></script>
 <script>
-/* Сайттың мазмұны (команда, кездесулер, сарапшылар, сілтемелер) осы файлдағы FALLBACK тізімінде сақталады.
+/* Сайттың мазмұны (команда, сарапшылар) осы файлдағы FALLBACK тізімінде сақталады.
    Өзгерту үшін тізімді түзетіп, index.html файлын GitHub-қа қайта жүктеңіз. */
 
 const SUPABASE_URL = "https://vefpwvirxdeswutrhpqs.supabase.co";
@@ -412,8 +411,6 @@ const FALLBACK = {
     { name: "Asel Bagdat", role: "Boston University студенті" }, { name: "Jeltoqsun", role: "FTC командасы" },
     { name: "Tolebi Daryn", role: "Команда" }, { name: "Alem", role: "Команда" },
   ],
-  meetings: ["2026-07-12","2026-03-19","2026-03-17","2026-02-11","2026-02-10"].map(date => ({ date, title: "", description: "" })),
-  social_links: [],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -423,7 +420,6 @@ let lastContent = null;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 const initials = (n) => String(n).trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 const safeUrl = (u) => /^https:\/\//i.test(u || "") ? u : "";
-const fmtDate = (d) => { const [y, m, day] = String(d).split("-"); return day ? `${day}.${m}.${y}` : d; };
 
 function renderContent(c) {
   lastContent = c;
@@ -434,17 +430,6 @@ function renderContent(c) {
   }).join("");
 
   $("experts").innerHTML = c.experts.map(e => `<div class="card"><h3>${esc(e.name)}</h3><p>${esc(t(e.role))}</p></div>`).join("");
-
-  $("timeline").innerHTML = c.meetings.length ? c.meetings.map(m => `
-    <div class="meet"><time datetime="${esc(m.date)}">${esc(fmtDate(m.date))}</time>
-    <div><div class="t${m.title ? "" : " todo"}">${m.title ? esc(m.title) : t("Тақырыбы толтырылмаған")}</div>
-    ${m.description ? `<div class="d">${esc(m.description)}</div>` : ""}</div></div>`).join("")
-    : `<p class="muted">${t("Кездесулер әлі қосылмаған.")}</p>`;
-
-  const socials = c.social_links.filter(s => safeUrl(s.url));
-  $("social").innerHTML = socials.length
-    ? socials.map(s => `<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("")
-    : `<p class="todo">${t("Сілтемелер әлі қосылмаған.")}</p>`;
 }
 
 renderContent(FALLBACK);
